@@ -133,6 +133,8 @@
   .formnav{display:flex;justify-content:space-between;margin-top:26px;gap:10px}
   .decl{display:flex;gap:10px;font-weight:400;font-size:.9rem;align-items:flex-start}
   .decl input{margin-top:4px;accent-color:var(--green)}
+  .ext-apply{background:#fff;border:1px solid var(--line);border-radius:4px;padding:36px;display:flex;flex-direction:column;gap:16px;align-items:flex-start}
+  .ext-apply p{color:var(--muted)}
   .success{display:none;text-align:center;padding:30px 10px}
   .success .big{font-size:3rem;color:var(--green)}
   .err{color:#B3261E;font-size:.85rem;margin-top:10px;min-height:1em}
@@ -520,8 +522,8 @@
 const CONFIG = {
   // Option A: paste a Formspree endpoint (free at formspree.io) to receive applications by email
   FORM_ENDPOINT: "",                 // e.g. "https://formspree.io/f/abcdwxyz"
-  // Option B: use an external form (Tally / Google Forms) instead of the built-in one
-  APPLY_URL: "",                     // e.g. "https://tally.so/r/xxxx" — if set, Apply buttons go here
+  // Option B: use an external form (Google Forms / Tally) instead of the built-in one
+  APPLY_URL: "https://forms.gle/wxvKdUokxwjTRuVe9",                     // e.g. "https://tally.so/r/xxxx" — if set, Apply buttons go here
   CONTACT_EMAIL: "hello@abolajifoundation.org",
   INSTAGRAM: "https://instagram.com/abolajifoundation",
   LINKEDIN: "https://linkedin.com/company/abolajifoundation",
@@ -538,7 +540,17 @@ document.getElementById('igLink').href = CONFIG.INSTAGRAM;
 document.getElementById('liLink').href = CONFIG.LINKEDIN;
 
 if (CONFIG.APPLY_URL) {
-  document.querySelectorAll('a[href="#apply"]').forEach(a => { a.href = CONFIG.APPLY_URL; a.target = '_blank'; });
+  // Using an external form (e.g. Google Forms): swap the built-in form for a button card
+  const f = document.getElementById('appForm');
+  const card = document.createElement('div');
+  card.className = 'ext-apply';
+  card.innerHTML = '<h3>Apply on our application form</h3>' +
+    '<p>The form opens in a new tab and takes about 45 minutes. Have your student ID and answers ready (see the toolkit above). You can save and come back if you are signed in to Google.</p>' +
+    '<a class="btn btn-green" target="_blank" rel="noopener"></a>' +
+    '<p class="hint">Deadline: Friday 8 January 2027, 11:59pm.</p>';
+  const a = card.querySelector('a'); a.href = CONFIG.APPLY_URL; a.textContent = 'Open the application form →';
+  f.replaceWith(card);
+  document.querySelectorAll('a[href="#apply"].btn').forEach(x => { x.href = CONFIG.APPLY_URL; x.target = '_blank'; x.rel = 'noopener'; });
 }
 
 // application window notice
@@ -546,7 +558,7 @@ const now = new Date(), open = new Date(CONFIG.OPEN_DATE), close = new Date(CONF
 const notice = document.getElementById('windowNotice');
 if (now < open) {
   const days = Math.ceil((open - now) / 864e5);
-  notice.innerHTML = `<b>Applications open Friday 25 December 2026</b> (${days} days to go). You can submit now to pre-register — we'll confirm your place in the review when the window opens.`;
+  notice.innerHTML = `<b>Applications open Friday 25 December 2026</b> (${days} days to go). ` + (CONFIG.APPLY_URL ? `Get your answers ready now; the form accepts applications from that day.` : `You can submit now to pre-register — we'll confirm your place in the review when the window opens.`);
 } else if (now <= close) {
   const days = Math.ceil((close - now) / 864e5);
   notice.innerHTML = `<b>Applications are open!</b> ${days} day${days === 1 ? '' : 's'} left — deadline Friday 8 January, 11:59pm.`;
@@ -576,6 +588,7 @@ document.querySelectorAll('textarea[data-max]').forEach(t => {
 
 // multi-step form
 const form = document.getElementById('appForm');
+if (form) {
 const sets = [...form.querySelectorAll('fieldset')];
 const bars = [...form.querySelectorAll('.progress span')];
 const next = document.getElementById('nextBtn'), back = document.getElementById('backBtn'), err = document.getElementById('formErr');
@@ -623,6 +636,8 @@ next.onclick = async () => {
     next.disabled = false; next.textContent = 'Submit application';
   }
 };
+
+} // end built-in form
 
 // close mobile menu on link click
 document.querySelectorAll('.navlinks a').forEach(a => a.addEventListener('click', () => document.querySelector('.navlinks').classList.remove('open')));
